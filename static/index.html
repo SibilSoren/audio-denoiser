@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Audio Denoiser — Studio Quality Noise Removal</title>
+    <meta name="description" content="Remove background noise from your audio recordings locally using AI. Get studio-quality results instantly.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <!-- Animated background orbs -->
+    <div class="bg-orb bg-orb-1"></div>
+    <div class="bg-orb bg-orb-2"></div>
+    <div class="bg-orb bg-orb-3"></div>
+
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <div class="logo-icon">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+                        <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                        <line x1="12" y1="19" x2="12" y2="23"/>
+                        <line x1="8" y1="23" x2="16" y2="23"/>
+                    </svg>
+                </div>
+                <h1>Audio Denoiser</h1>
+            </div>
+            <p class="tagline">AI-powered noise removal • Studio quality • 100% local</p>
+        </header>
+
+        <!-- Upload Zone -->
+        <div id="upload-section" class="section">
+            <div id="drop-zone" class="drop-zone">
+                <div class="drop-zone-content">
+                    <div class="upload-icon">
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                            <polyline points="17 8 12 3 7 8"/>
+                            <line x1="12" y1="3" x2="12" y2="15"/>
+                        </svg>
+                    </div>
+                    <h2>Drop your audio file here</h2>
+                    <p>or click to browse</p>
+                    <span class="supported-formats">MP3, WAV, M4A, OGG, FLAC, WEBM, AAC</span>
+                </div>
+                <input type="file" id="file-input" accept=".mp3,.wav,.m4a,.ogg,.flac,.webm,.aac,.wma" hidden>
+            </div>
+        </div>
+
+        <!-- Processing State -->
+        <div id="processing-section" class="section hidden">
+            <div class="processing-card glass-card">
+                <div class="processing-animation">
+                    <div class="pulse-ring"></div>
+                    <div class="pulse-ring pulse-ring-2"></div>
+                    <div class="pulse-ring pulse-ring-3"></div>
+                    <div class="processing-icon">
+                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+                        </svg>
+                    </div>
+                </div>
+                <h2 id="processing-title">Processing your audio...</h2>
+                <p id="processing-subtitle">DeepFilterNet is removing background noise</p>
+                <div class="progress-bar-container">
+                    <div class="progress-bar" id="progress-bar"></div>
+                </div>
+                <p class="progress-text" id="progress-text">Uploading...</p>
+            </div>
+        </div>
+
+        <!-- Results Section -->
+        <div id="results-section" class="section hidden">
+            <div class="results-card glass-card">
+                <div class="results-header">
+                    <div class="success-badge">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="20 6 9 17 4 12"/>
+                        </svg>
+                        <span>Noise Removed Successfully</span>
+                    </div>
+                    <p class="result-filename" id="result-filename"></p>
+                </div>
+
+                <!-- Audio Tabs -->
+                <div class="audio-tabs">
+                    <button class="tab-btn active" data-tab="original" id="tab-original">
+                        <span class="tab-dot original-dot"></span>
+                        Original
+                    </button>
+                    <button class="tab-btn" data-tab="cleaned" id="tab-cleaned">
+                        <span class="tab-dot cleaned-dot"></span>
+                        Cleaned
+                    </button>
+                </div>
+
+                <!-- Waveform Display -->
+                <div class="waveform-container">
+                    <canvas id="waveform-canvas" width="800" height="150"></canvas>
+                    <div class="playback-time">
+                        <span id="current-time">0:00</span>
+                        <span id="total-time">0:00</span>
+                    </div>
+                </div>
+
+                <!-- Playback Controls -->
+                <div class="playback-controls">
+                    <button class="control-btn" id="btn-rewind" title="Rewind 5s">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polygon points="11 19 2 12 11 5 11 19"/>
+                            <polygon points="22 19 13 12 22 5 22 19"/>
+                        </svg>
+                    </button>
+                    <button class="control-btn play-btn" id="btn-play" title="Play/Pause">
+                        <svg id="icon-play" width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                            <polygon points="5 3 19 12 5 21 5 3"/>
+                        </svg>
+                        <svg id="icon-pause" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" class="hidden">
+                            <rect x="6" y="4" width="4" height="16"/>
+                            <rect x="14" y="4" width="4" height="16"/>
+                        </svg>
+                    </button>
+                    <button class="control-btn" id="btn-forward" title="Forward 5s">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polygon points="13 19 22 12 13 5 13 19"/>
+                            <polygon points="2 19 11 12 2 5 2 19"/>
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- Download Button -->
+                <div class="download-section">
+                    <a id="download-btn" class="download-btn" href="#" download>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                            <polyline points="7 10 12 15 17 10"/>
+                            <line x1="12" y1="15" x2="12" y2="3"/>
+                        </svg>
+                        Download Cleaned Audio
+                    </a>
+                    <button class="new-file-btn" id="btn-new-file">
+                        Process Another File
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>Powered by <strong>DeepFilterNet</strong> • Running locally on your machine</p>
+    </footer>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>

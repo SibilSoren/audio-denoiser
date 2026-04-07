@@ -1,0 +1,9 @@
+fastapi
+uvicorn[standard]
+python-multipart
+torch
+torchaudio
+deepfilternet
+pydub
+soundfile
+tqdm
