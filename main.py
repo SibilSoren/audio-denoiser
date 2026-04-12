@@ -5,8 +5,7 @@ import traceback
 from pathlib import Path
 from contextlib import asynccontextmanager
 
-# Add FFmpeg to PATH so pydub can find it even if terminal PATH is stale
-os.environ["PATH"] += os.pathsep + r"C:\Users\Soren\AppData\Local\Microsoft\WinGet\Packages\Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe\ffmpeg-8.1-full_build\bin"
+import compat  # noqa: F401 — patches torchaudio for DeepFilterNet compatibility
 
 from fastapi import FastAPI, UploadFile, File, HTTPException
 from fastapi.staticfiles import StaticFiles

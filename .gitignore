@@ -14,7 +14,9 @@ venv.bak/
 
 # User uploaded and generated audio files
 /input_audio/
+/input_mp4/
 /output_audio/
+/output/
 /uploads/
 /test_output/
 
